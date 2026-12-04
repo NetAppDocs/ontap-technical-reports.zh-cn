@@ -21,19 +21,19 @@ NetApp AFX 的高性能 NAS 和对象设计改变了一些 ONTAP 功能和接口
 
 NetApp AFX 专为高性能 NAS 和对象工作负载而设计，特别是（但不限于）AI 训练和推理空间中的工作负载。随着 NetApp AFX 的设计，做出了一些决定来禁用 ONTAP 中的某些功能。
 
-* 由于专注于高性能 NAS 和对象，已从 NetApp AFX 解决方案中删除了块工作负载。不支持 FCP、iSCSI 或 NVMe 数据协议，也没有计划添加块协议。
-* 分解是解聚合的同义词，这意味着聚合（至少作为物理存储管理概念）已被删除。移除物理聚合不仅简化了 ONTAP 中的容量管理，而且还提供了允许单个容量池的机制。
-* 被删除的聚合意味着特定于聚合的功能也会被删除。例如，Metrocluster 利用聚合级镜像来实现其站点故障转移功能。因此，Metrocluster 也从 NetApp AFX 中删除。站点故障转移功能将由 ONTAP 9.19.1GA 中提供的新的 SnapMirror Active-Sync for NAS 功能提供。
-* 称为 FabricPool 的冷数据分层功能目前也对 NetApp AFX 不可用，因为它也是特定于聚合的。
+* 由于专注于高性能 NAS 和对象，块工作负载已从 NetApp AFX 解决方案中删除。不支持 FCP、iSCSI 或 NVMe 数据协议。对于块工作负载，请使用 NetApp ASA 或统一的 ONTAP 系统。
+* 分解是解聚合的同义词，这意味着聚合（至少作为物理存储管理概念）已被删除。移除物理聚合不仅简化了 ONTAP 中的容量管理，而且还提供了允许使用单个容量池的机制。
+* 删除聚合意味着特定于聚合的功能也会被删除。例如，MetroCluster 利用聚合级镜像来实现其站点故障转移功能。因此，MetroCluster 也从 NetApp AFX 中删除。站点故障转移功能改为由 ONTAP 9.19.1GA 中引入的 NAS SnapMirror 主动同步提供。在 AFX 上，NAS 的 SnapMirror 主动同步仅支持 4 节点集群上的 FlexVol 卷。
+* 称为 FabricPool 的冷数据分层功能最初在 NetApp AFX 上不可用，因为它是特定于聚合的。FabricPool 已为 AFX 重新架构，并从 ONTAP 9.19.1P3 （9.19.1GA 中的技术预览）开始受支持，但有一些限制。有关详细信息，请参见 link:afx-architecture-fabricpool.html["FabricPool 分层"]。
 * 由于新的容量架构，NetApp AFX 中也不再需要基于拷贝的卷移动。有关详细信息，请参见 link:afx-architecture-volume-moves.html#zero-copy-volume-moves["零拷贝卷移动"]。
 * 功能删除还意味着某些 CLI/GUI/REST API 更改，因此不再支持的功能的任何命令或 API 调用也将被删除。
 * ZAPI 当前不可用于 NetApp AFX。
-* 用于虚拟化的 NFS 副本卸载（仅限具有粒度数据分发的 FlexGroup 卷）
+* 使用粒度数据分发 (GDD) 的 FlexGroup 卷不支持用于虚拟化的 NFS 副本卸载。默认情况下，AFX 上的 FlexGroup 卷会启用 GDD。
 
 
 [cols="1,1"]
 |===
 
 
-| link:afx-architecture-storage-efficiency.html["上一篇：存储效率"] | link:afx-architecture-flexgroup.html["下一篇：FlexGroup 管理改进"] 
+| link:afx-architecture-storage-efficiency.html["上一篇：存储效率"] | link:afx-architecture-fabricpool.html["下一步：FabricPool 分层"] 
 |===

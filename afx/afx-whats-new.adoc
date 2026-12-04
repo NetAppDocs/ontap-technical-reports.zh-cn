@@ -11,7 +11,7 @@ summary: 本页面涵盖 NetApp AFX 的最新更新，并将针对每个新版�
 
 
 [role="lead"]
-本节介绍 NetApp AFX 的最新更新，并将针对每个新版本进行更新。请定期返回此处查看新信息，也可以查看 link:https://docs.netapp.com/us-en/ontap-afx/release-notes/whats-new-9191.html["ONTAP 9.19.1 AFX 发行说明"^]。
+本节介绍 NetApp AFX 的最新更新，并将针对每个新版本进行更新。请定期返回此处查看新信息，也可以查看 link:https://docs.netapp.com/us-en/ontap-afx/release-notes/whats-new-9201.html["ONTAP 9.20.1 AFX 发行说明"^] 和 link:https://docs.netapp.com/us-en/ontap-afx/release-notes/whats-new-9191.html["ONTAP 9.19.1 AFX 发行说明"^]。
 
 
 
@@ -20,7 +20,94 @@ summary: 本页面涵盖 NetApp AFX 的最新更新，并将针对每个新版�
 
 最新版本：
 
-ONTAP 9.19.1GA（截至 2026 年 8 月）
+ONTAP 9.20.1RC1（截至2026年12月）
+
+
+
+[[ontap-9-20-1rc1]]
+=== ONTAP 9.20.1RC1
+
+有关更改的完整列表，请参见link:https://docs.netapp.com/us-en/ontap-afx/release-notes/whats-new-9201.html["ONTAP 9.20.1 AFX 发行说明"^]和link:https://docs.netapp.com/us-en/ontap/release-notes/index.html["ONTAP 9.20.1 中的新增功能"^]。
+
+NetApp AFX 特有的新增功能和增强功能：
+
+* link:afx-architecture-fabricpool.html["FabricPool 分层"] 默认情况下在新安装的集群上可用，并提高了规模、性能和稳定性
+* link:afx-performance.html#nfsv3-mpio-9201["NFSv3 的多路径 IO (MPIO) 读取"]，以前仅适用于 NFSv4.1
+
+
+统一 ONTAP 和 NetApp AFX 中的新增功能和增强功能：
+
+*数据保护*
+
+* 在统一 ONTAP 中，SnapMirror 同步和 SnapMirror 主动同步的规模从每个 HA 对 400 个卷增加到 600 个卷。在 AFX 上，SnapMirror 同步增加到每个集群 600 个卷，NAS 的 SnapMirror 主动同步增加到 4 节点集群上的 600 个卷。
+* SnapMirror 云就地还原到原始 FlexVol 卷
+* 一致性组 LockVault（非 SnapLock 源一致性组到 SnapLock for SnapVault 目标一致性组）
+* SVM 灾难恢复增强功能，包括以管理员权限在 SVM-DR 目标卷上选定的 `volume modify`属性，以及针对 FlexGroup 成分卷的选择性快速重新同步
+
+
+*性能和 NAS*
+
+* link:afx-performance.html#aggressive-read-ahead["自适应跨文件顺序读取"]，它会自动检测从跨文件预取中受益的目录，并根据平台调整预取大小
+* link:afx-limits.html["大目录支持"] 每个目录最多约 2500 万个文件（4GB 最大目录大小；默认情况下禁用）
+* 适用于 Windows 11 24H2 及更高版本客户端的 SMB 标准化名称查询，可减少文件打开延迟
+* 当 ESXi 9.0 或更高版本主机发出 UNMAP 操作时，通过适用于 VMware VAAI 的 NetApp NFS 插件自动回收 VMware NFS 数据存储的空间
+* LDAP 连接的 SVM 的自动 SID 到 UNIX ID 转换（默认情况下禁用）
+
+
+*卷、FlexGroup 和 FlexCache*
+
+* link:afx-limits.html["FlexCache 规模增加"] 至每个源 200 个缓存和每个源 50 个回写缓存
+* FlexCache 卷指标，针对在 FlexCache 和源卷之间交换的数据，通过 REST API 报告
+* 对 FlexCache 卷的 NVFAIL 支持
+* link:afx-architecture-flexgroup.html#flexgroup-9201["改进的 FlexGroup 配置"]，具有标准和性能存储配置文件
+* link:afx-architecture-flexgroup.html#flexgroup-9201["可回收空间计算"] 在删除 FlexGroup 卷上的快照之前
+* 为 NAS 客户端提供更快的异步删除和空间回收
+* 文件系统分析在扫描和文件系统资源管理器浏览期间保留目录访问时间
+
+
+*存储效率*
+
+* link:afx-architecture-storage-efficiency.html#storage-efficiency-9201["自动重复数据删除计划程序改进"]，当客户端 I/O 余量存在时，每个节点最多允许 8 个并发后台重复数据删除会话
+* link:afx-architecture-storage-efficiency.html#storage-efficiency-9201["存储效率报告"] 仅基于可精简数据（数据精简率）
+* link:afx-architecture-storage-efficiency.html#storage-efficiency-9201["更低的读取延迟和 CPU 使用率"] 在数据从 AFF 或 FAS 系统迁移到 AFX 之后（在统一的 ONTAP 中，从没有 QuickAssist 技术的系统迁移到具有该技术的系统之后）
+
+
+*安全*
+
+* 自动勒索软件防护（ARP/AI）快照响应策略，包括将检测和警报与 ARP 管理的快照分离的仅警报模式
+* 使用 Microsoft Entra ID、ADFS、Active Directory 或 LDAP 组的多管理员验证审批组
+* 在数据 SVM 上启用外部密钥管理器时自动迁移卷加密密钥
+* SNMPv3 SHA-512 身份验证
+
+
+*FPolicy 和 ONTAP S3*
+
+* FPolicy 支持 NFSv4.2 扩展属性和安全标签事件，以及 ONTAP S3 对象事件
+* ONTAP S3 计划删除包含对象的存储桶，并提供基于保留期的恢复窗口
+* ONTAP S3 可配置的默认存储桶大小、FlexCache 卷（具有 FlexVol 源，包括服务器端副本）上的 S3 NAS 存储桶、针对在 FlexVol 卷上具有 S3 NAS 存储桶的 SVM 的 SVM 迁移，以及初始 S3 校验和支持
+
+
+*System Manager*
+
+* 证书和密码过期警报以及其他 AutoSupport 警报
+
+
+
+NOTE: 不支持将 32 节点 AFX 集群升级到 ONTAP 9.20.1RC 版本。在升级 32 节点集群之前，请等待已批准的 9.20.1 版本。
+
+
+
+[[ontap-9-19-1-patch-releases]]
+=== ONTAP 9.19.1 补丁版本
+
+* *ONTAP 9.19.1P3*：支持在新安装的 ONTAP 9.19.1 集群上将 link:afx-architecture-fabricpool.html["FabricPool 分层"] 投入生产使用，并将 StorageGRID 或 ONTAP S3 作为容量层。
+* *ONTAP 9.19.1P5*：link:afx-architecture-cluster-scale.html#cluster-scale-and-expansion["32 节点企业功能集"]。资格认证将 32 节点 AFX 群集从 9.19.1GA 中的有限功能集扩展到大多数 ONTAP 9.19.1 功能，并增加了对 Cisco Nexus 9808 群集交换机的支持。请参阅link:afx-architecture-cluster-scale.html#32-node-feature-exceptions["32 节点功能例外"]。
+
+
+
+
+[[ontap-9-19-1ga]]
+=== ONTAP 9.19.1GA
 
 NetApp AFX 新增功能：
 
@@ -30,6 +117,7 @@ NetApp AFX 新增功能：
 * link:afx-architecture-cluster-scale.html#cluster-scale-and-expansion["32 节点支持"] （另见 link:afx-limits.html["最大值和限制"]）
 * link:afx-limits.html["32PB 支持"]
 * link:afx-limits.html["每个 FlexGroup 卷 512 个成分卷"]
+* link:afx-architecture-feature-support.html["SnapMirror 适用于 NAS 的活动同步"] 在 SVM 级别使用 NFS 和 SMB，对于 4 节点 AFX 群集上的 FlexVol 卷，仅在主群集上具有读写访问权限
 
 
 
@@ -39,6 +127,9 @@ NetApp AFX 新增功能：
 
 |===
 | 版本 | 日期 | 文档版本历史 
+
+
+| 1.2 版 | 2026年12月 | 针对 ONTAP 9.19.1 补丁版本和 ONTAP 9.20.1RC1 更新了本技术报告。添加了 FabricPool 分层页面、9.19.1P5 的 32 节点企业功能集详细信息、Cisco Nexus 9808 支持以及 ONTAP 9.20.1 功能、性能和限制更新。更新了硬件、存储效率、FlexGroup 和基准测试指南，并在整个文档中进行了准确性和清晰度方面的改进。 
 
 
 | 1.1 版 | 2026年8月 | 针对 ONTAP 9.19.1GA 更新了此技术报告。涵盖新的 AFX 功能、32 节点和 32PB 规模、AFX 1K 和 AFX 2K 性能和硬件、集群交换机和磁盘架大小调整、更新的平台限制、性能基准测试提示页面以及产品文档的其他链接。 

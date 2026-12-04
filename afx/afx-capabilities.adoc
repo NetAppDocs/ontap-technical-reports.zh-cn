@@ -44,7 +44,7 @@ NetApp AFX 中的网络堆栈与统一 ONTAP 相同。
 [[security]]
 == 安全性
 
-NetApp AFX 运行 ONTAP，这意味着它使用与 ONTAP 相同的安全性。所有加密模块都是相同的，这意味着一旦认证过程完成，安全认证将是相同的。NetApp AFX 还利用与统一 ONTAP 相同的安全密码支持。
+NetApp AFX 运行 ONTAP，这意味着它使用与 ONTAP 相同的安全性。NetApp AFX 使用与统一 ONTAP 相同的加密模块。由于 FIPS 140 验证适用于加密模块而不是产品，请联系您的 NetApp 客户团队以了解 NetApp AFX 的当前认证状态。NetApp AFX 还利用与统一 ONTAP 相同的安全密码支持。
 
 此外，NetApp AFX 还支持统一 ONTAP 提供的许多安全功能，包括（但不限于）：
 
@@ -70,7 +70,13 @@ NetApp AFX 运行 ONTAP，这意味着它使用与 ONTAP 相同的安全性。�
 
 NetApp AFX 利用与统一 ONTAP 相同的快照和复制技术，这些功能的工作方式没有重大变化。实际上，AFX 可以使用您熟悉的相同 link:https://docs.netapp.com/us-en/ontap/data-protection/compatible-ontap-versions-snapmirror-concept.html["规则和配置"^] 在统一 ONTAP 系统之间进行复制。
 
-AFX 中用于复制的唯一例外与复制到统一 ONTAP 系统的 FlexGroup 卷有关。在这种情况下，目标统一 ONTAP 系统必须运行 ONTAP 9.16.1 或更高版本才能提供 Advanced Capacity Balancing 支持。
+AFX 有一些复制注意事项：
+
+* 复制到统一 ONTAP 系统的 FlexGroup 卷需要目标运行 ONTAP 9.16.1 或更高版本，以获得高级容量平衡支持。
+* SnapMirror 活动同步仅支持 4 节点 AFX 集群上的 FlexVol 卷。
+* 最多 24 个节点的 AFX 集群支持 SnapMirror 同步，启用了大型目录支持的卷不支持同步。
+* 有关较大集群的其他限制，请参见 link:afx-architecture-cluster-scale.html#32-node-feature-exceptions["32 节点功能例外"]。
+
 
 
 

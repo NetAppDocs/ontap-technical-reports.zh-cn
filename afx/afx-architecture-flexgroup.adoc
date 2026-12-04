@@ -36,9 +36,31 @@ NetApp AFX 在单个存储可用区中提供容量，这更接近于反映 FlexG
 
 image:image23.png["映像"]
 
+
+
+[[flexgroup-changes-in-ontap-9-20-1]]
+[[flexgroup-9201]]
+== ONTAP 9.20.1 中的 FlexGroup 更改
+
+ONTAP 9.20.1 为 FlexGroup 配置添加了存储配置文件。指定 `-storage-profile`与 `volume create`（或 System Manager 和 REST API 中的存储配置文件设置）以选择以下两个配置文件之一：
+
+* *标准* -- 现有的 AFX 行为。ONTAP 为每个节点创建 10 个成分卷，并减少较小 FlexGroup 卷的数量，以便每个成分卷满足 100GB 的最小推荐大小。
+* *性能* -- ONTAP 始终为每个节点创建完整的 10 个成分卷，因此 FlexGroup 卷必须至少为 100GB × 10 × 节点数（例如，在 4 节点集群上为 4TB）。如果创建的大小低于该值，则会失败，而不是使用较少的成分卷。ONTAP 还附加了一个具有最小吞吐量下限且没有上限的预定义 QoS 策略组，因此该卷在发生争用时具有优先级。此配置文件不能与自定义 QoS 策略组结合使用。
+
+
+在 ONTAP 9.20.1 中，存储配置文件在创建时设置，此后无法更改。
+
+ONTAP 9.20.1 还计算通过删除 FlexGroup 卷上的一组快照可以回收多少空间。使用 `volume snapshot compute-reclaimable`、System Manager 中的*计算可回收空间*操作或 REST API，后者作为异步作业运行计算。请记住以下几点：
+
+* 结果是一起删除所有指定快照所释放的空间，而不是每个快照单独值的总和。
+* 一个请求最多可以包含 256 个快照，并且每个卷一次只能运行一个计算。
+* FlexCache 源卷或缓存卷不支持计算。
+* 集群中的所有节点都必须运行 ONTAP 9.20.1。
+
+
 [cols="1,1"]
 |===
 
 
-| link:afx-architecture-feature-support.html["上一篇：ONTAP 功能支持更改"] | link:afx-architecture-volume-moves.html["下一步：卷移动"] 
+| link:afx-architecture-fabricpool.html["上一页：FabricPool 分层"] | link:afx-architecture-volume-moves.html["下一步：卷移动"] 
 |===

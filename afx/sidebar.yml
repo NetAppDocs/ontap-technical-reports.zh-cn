@@ -24,6 +24,8 @@ entries:
     url: "/afx/afx-architecture-storage-efficiency.html"
   - title: ONTAP 功能支持更改
     url: "/afx/afx-architecture-feature-support.html"
+  - title: FabricPool 分层
+    url: "/afx/afx-architecture-fabricpool.html"
   - title: FlexGroup 管理改进
     url: "/afx/afx-architecture-flexgroup.html"
   - title: 卷移动

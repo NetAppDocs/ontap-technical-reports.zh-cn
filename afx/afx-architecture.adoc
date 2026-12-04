@@ -62,6 +62,7 @@ AFX::> storage availability-zone show
 * link:afx-architecture-raid.html["RAID更改"]
 * link:afx-architecture-storage-efficiency.html["存储效率"]
 * link:afx-architecture-feature-support.html["ONTAP 功能支持更改"]
+* link:afx-architecture-fabricpool.html["FabricPool 分层"]
 * link:afx-architecture-flexgroup.html["FlexGroup 管理改进"]
 * link:afx-architecture-volume-moves.html["卷移动"]
 * link:afx-architecture-cluster-scale.html["集群规模"]

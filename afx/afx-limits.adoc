@@ -44,7 +44,8 @@ summary: 本页面介绍了 NetApp AFX 集群与统一 ONTAP 相比的最大值�
 
  a| 
 * 8 (9.17.1)
-* 32（9.19.1GA）
+* 32（9.19.1GA，功能集有限；升级到 9.19.1P5 或更高版本以获得更广泛的功能支持；请参阅 link:afx-architecture-cluster-scale.html["集群规模"]）
+* 32（9.19.1P5，大多数功能；请参见 link:afx-architecture-cluster-scale.html#32-node-feature-exceptions["32 节点功能例外"]）
 
 
 
@@ -56,7 +57,7 @@ summary: 本页面介绍了 NetApp AFX 集群与统一 ONTAP 相比的最大值�
 * 2PB（9.17.1）
 * 3PB (9.18.1RC1)
 * 16PB (9.18.1GA 版本)
-* 20PB (9.19.1RC0)
+* 20PB（9.19.1RC0，32 节点 AFX 1K 集群的早期有限版本）
 * 32PB (9.19.1GA)
 
 
@@ -127,6 +128,7 @@ summary: 本页面介绍了 NetApp AFX 集群与统一 ONTAP 相比的最大值�
  a| 
 * ~400 万（FlexVol）
 * ~200 万（FlexGroup）
+* ~2500万（9.20.1 及更高版本，maxdirsize 设置为 4GB）**
 
 
 
@@ -196,23 +198,52 @@ summary: 本页面介绍了 NetApp AFX 集群与统一 ONTAP 相比的最大值�
 
 | 每个来源的最大 FlexCache 数量  a| 
 * 100
+* 200 （9.20.1 及更高版本）
 
  a| 
 * 100
+* 200 （9.20.1 及更高版本）
+
+
+
+
+| 每个源的最大回写 FlexCache 数量  a| 
+* 10
+* 50（9.20.1 及更高版本）
+
+ a| 
+* 10
+* 50（9.20.1 及更高版本）
 
 
 
 
 | 最大 FlexCache 数量（节点）  a| 
 * 400
+* 2,500（9.20.1 及更高版本）
 
  a| 
 * 400
 
 
+
+
+| SnapMirror 同步和 SnapMirror 活动同步卷  a| 
+* 每个 HA 对 400 个
+* 每个 HA 对 600（9.20.1 及更高版本）
+
+ a| 
+* 每个集群 400 个
+* 每个集群 600 个（9.20.1 及更高版本；仅限 4 节点集群上的 NAS SnapMirror 活动同步）
+
+
 |===
 [role="small"]
 _*FlexGroup 最大大小将限制为 32PB 物理大小。_
+
+_**默认情况下，大型目录支持处于禁用状态。这需要启用公共目录索引传输，并将卷 maxdirsize 从默认的 320MB 增加到 4GB。启用此功能的卷不支持 SnapMirror 同步、SVM 迁移和逻辑目录复制。_
+
+ONTAP 9.20.1 不会改变 NetApp AFX 节点数、总容量、磁盘架数或驱动器数的最大值。
 
 [cols="1,1"]
 |===

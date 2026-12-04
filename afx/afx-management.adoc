@@ -20,11 +20,11 @@ summary: 了解 NetApp AFX 存储可用区如何在熟悉的 ONTAP 管理工具�
 
 在 NetApp AFX 中，CLI 与统一 ONTAP 的 CLI 提供的功能几乎相同。命令仍然主要在集群级别运行，同时仍然可以发出节点级别的命令。仍然有顶级命令目录和子命令，以及命令的选项卡完成。此外，所有相同的 CLI 快捷方式都有效（例如，使用 `-fields`筛选内容）。
 
-NetApp AFX CLI 中唯一真正的差异与添加的内容和删除的内容有关（如本文档的"部分所述）。如果功能（例如聚合或 Metrocluster）已被删除，则相应的 CLI 命令将不再可用。
+NetApp AFX CLI 中唯一真正的差异与添加的内容和删除的内容有关（如link:afx-architecture-feature-support.html["ONTAP 功能支持更改"]中所述）。如果功能（如聚合或 MetroCluster）已被删除，则相应的命令不再可用或不起作用。例如， `metrocluster` 命令目录仍然可见，但其命令在 AFX 上不起作用。
 
 此外，在 NetApp AFX 中添加了新特性和功能的地方，也将提供新命令。例如，新 link:https://www.netapp.com/aide/["NetApp AI Data Engine（AIDE）"^] 加载项通过后端集群网络直接与 NetApp AFX 集群进行交互。因此，将  `dcn` 和  `data-engine` 命令目录添加到 NetApp AFX CLI。
 
-以下显示了 NetApp AFX 集群中以管理员权限可用的顶级命令目录。新添加的命令以粗体显示。
+以下显示了 NetApp AFX 集群中以管理员权限可用的顶级命令目录。 `data-engine` 和  `dcn` 目录是 NetApp AFX 中的新目录。
 
 [listing]
 ----
@@ -91,7 +91,7 @@ image:image21.png["映像"]
 [[rest-apis]]
 == REST API
 
-NetApp AFX 还努力保留大部分 ONTAP REST API 调用，这意味着如果您已经创建了一套基于 REST API 的自动化工具，它们在大多数情况下仍然可以使用。主要的例外包括聚合、Metrocluster、SAN 和一些性能计数器。完整的 REST API 文档可以在 NetApp AFX 集群的 System Manager 中找到，通过导航到 \https://clus_mgmt_ip/docs/api。
+NetApp AFX 还努力保留大部分 ONTAP REST API 调用，这意味着如果您已经创建了一套基于 REST API 的自动化工具，它们在大多数情况下仍然可以使用。主要的例外包括聚合、MetroCluster、SAN 和一些性能计数器。通过导航到 \https://clus_mgmt_ip/docs/api，可以在 NetApp AFX 集群的 System Manager 中找到完整的 REST API 文档。
 
 
 
@@ -100,15 +100,14 @@ NetApp AFX 还努力保留大部分 ONTAP REST API 调用，这意味着如果�
 
 NetApp AFX 为离机 ONTAP 管理工具提供了一些支持，例如：
 
-* NetApp System Manager
 * NetApp Console
-* Grafana Harvest（25.11.0 及更高版本）
+* NetApp Harvest （25.11.0 及更高版本）
 * NetApp Trident (25.10 及更高版本)
 
 
 NetApp AFX 目前不支持：
 
-* NetApp ActiveIQ Unified Manager
+* NetApp Active IQ Unified Manager
 
 
 [cols="1,1"]

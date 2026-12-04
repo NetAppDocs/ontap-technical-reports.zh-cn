@@ -14,7 +14,7 @@ summary: 这些技术报告概述了ONTAP上的应用程序和数据库以及建
 
 
 [role="lead"]
-ONTAP是许多企业级应用程序和数据库技术的数据管理和数据保护基础。以下技术报告提供了针对Microsoft SQL Server、MySQL、Oracle、PostgreSQL、SAP HANA和Epic的NetApp建议实践和实施过程的指导。
+ONTAP 是许多企业应用程序和数据库技术的数据管理和数据保护的基础。以下技术报告提供了有关 Microsoft SQL Server、MySQL、Oracle、PostgreSQL 和 SAP HANA 的 NetApp 推荐做法和实施过程的指导。
 
 
 
@@ -96,6 +96,3 @@ NOTE: 本文档将取代先前发布的技术报告_TR-4770：《基于ONTAP最�
 == SAP HANA
 
 link:https://docs.netapp.com/us-en/netapp-solutions-sap/["基于ONTAP的SAP HANA数据库解决方案"^]有关配置、管理和自动化SAP解决方案的最佳实践、请参见NetApp SAP解决方案页面。
-
-
-NOTE: 本文档将取代先前发布的技术报告_TR-3923：《适用于Epic_的NetApp最佳实践》。

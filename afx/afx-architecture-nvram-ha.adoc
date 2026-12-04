@@ -22,7 +22,7 @@ ONTAP 使用 NVRAM 作为暂存来保护对集群的传入写入。ONTAP 集群�
 
 NVRAM 内容也会在 HA 对之间不断复制，这进一步有助于保护数据一致性，因为在发生节点故障时，NVRAM 内容将保留在幸存节点上并提交到磁盘。
 
-在统一的 ONTAP 集群中，HA 对之间的 NVRAM 卡直接相互连接。NetApp AFX 将 NVRAM 复制移动到后端集群网络。因此，HA 合作伙伴节点对节点没有如此严格的距离要求。相反，HA 对可以在以太网的最大距离内分离。
+在统一的 ONTAP 集群中，HA 对之间的 NVRAM 卡直接相互连接。NetApp AFX 将 NVRAM 复制移动到后端集群网络。因此，HA 伙伴节点对节点没有如此严格的距离要求。相反，HA 伙伴可以位于后端集群交换机支持的电缆和光纤距离内的不同机架或行中。有关支持的布线，请参阅 link:https://docs.netapp.com/us-en/ontap-afx/install-setup/afx-cable-overview.html["AFX 布线文档"^] 和 link:https://hwu.netapp.com["Hardware Universe"^]。
 
 *NetApp AFX NVRAM 复制*
 
@@ -55,7 +55,7 @@ image:image26.png["映像"]
 
 * 由于节点不拥有磁盘并且没有物理聚合，因此节点故障转移不需要传输这些资源。相反，只有网络接口和卷所有权转移到其他节点。
 * NVRAM 提交仍然会发生，但通过 HA 网络而不是直接连接。
-* 一旦卷执行到合作伙伴节点的初始故障转移，AFX 将跨集群中的其他幸存节点重新分配卷。这是通过零拷贝卷移动实现的。
+* 一旦卷执行到配对节点的初始故障转移，AFX 将跨集群中的其他幸存节点重新分配卷。这是通过零拷贝卷移动实现的。
 * 节点恢复后，卷将移回原始节点。
 
 

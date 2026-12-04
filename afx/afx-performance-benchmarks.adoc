@@ -18,9 +18,15 @@ summary: 重现 NetApp AFX 性能基准测试结果的指导，包括导出策�
 用于卷创建、LIF 管理和客户端调整的 NAS 基准测试脚本可在 link:https://github.com/whyistheinternetbroken/Benchmarking/tree/main/ONTAP["Benchmarking/ONTAP"^] 存储库中找到。
 
 
+NOTE: 此页面上引用的 Benchmarking 存储库中的脚本是社区示例，不受 NetApp 支持。使用前，请在非生产环境中查看并测试它们。
+
+
 
 [[performance-testing-considerations]]
 == 性能测试注意事项
+
+
+WARNING: 此页面上的设置适用于隔离的性能测试环境。其中一些设置会降低安全性，包括授予超级用户访问权限的导出规则、777 的 UNIX 权限以及需要诊断权限的命令。在未根据您的安全要求进行审查之前，请勿将这些设置应用于生产系统。仅在本指南或 NetApp 支持人员的指导下使用诊断权限。
 
 性能测试通常旨在找出系统在特定工作负载场景中所能达到的极限。大多数情况下，无需调整 ONTAP 默认设置即可实现大多数工作负载的良好性能，但在某些情况下，您可能需要调整某些配置以优化系统。
 
@@ -69,7 +75,10 @@ export-policy rule create -policyname [name] -clientmatch [client1],[client2],..
 | v4.1-trunking | 已启用 
 
 
-| tcp-max-transfer-size | 262144 
+| tcp-max-xfer-size | 262144 
+
+
+| chown-mode | 不受限制 
 
 
 | v3-64bit-identifiers | 已启用 
@@ -103,6 +112,8 @@ export-policy rule create -policyname [name] -clientmatch [client1],[client2],..
 |===
 *NFSv4 ID 域可以是任何值，前提是与 NFS 客户端上的设置匹配。
 
+默认情况下，读取和写入委派处于禁用状态，并且未在命令中设置。
+
 验证客户端上的 NFSv4 ID 域：
 
 [listing]
@@ -118,7 +129,7 @@ NOTE: 如果这些命令不起作用，则可能尚未安装正确的 NFS 包来
 以下 CLI 命令应用用于内部性能基准运行的 NFS 服务器配置。通过 SSH 连接到集群并应用此配置的脚本位于 link:https://github.com/whyistheinternetbroken/Benchmarking/blob/main/ONTAP/NAS/configure-nfs-server.sh["ONTAP/NAS/configure-nfs-server.sh"^]。
 
 
-NOTE: RDMA 降低了大多数工作负载的延迟并提高了吞吐量——大约 10-30%。对于 NFS over RDMA，请参见 link:https://docs.netapp.com/us-en/ontap/nfs-rdma/index.html["ONTAP NFS over RDMA 文档"^]。
+NOTE: 在 NetApp 实验室测试中，对于大多数工作负载，RDMA 降低了延迟，并将吞吐量提高了约 10–30%；结果因工作负载和配置而异。有关 NFS over RDMA 的信息，请参见 link:https://docs.netapp.com/us-en/ontap/nfs-rdma/index.html["ONTAP NFS over RDMA 文档"^]。
 
 [listing]
 ----
@@ -144,6 +155,9 @@ set advanced; nfs modify -vserver [SVM] -v3 enabled -v4.1 enabled -v4.0 disabled
 ----
 set diag; vol create -vserver [SVM] -volume [name] -size [size] -junction-path [/path] -unix-permissions 777 -files-set-maximum true -maxdir-size 4G -is-large-size-enabled true -snapshot-policy none -autosize-mode grow_shrink -policy [data policy] -snapdir-access false
 ----
+
+NOTE: `-maxdir-size` 可以在早期版本中设置为 4G，但从支持大型目录的 ONTAP 9.20.1 开始，支持大于 320MB 默认值（最多约 2500 万个文件）的目录。默认情况下，大型目录支持处于禁用状态，并且使用它的卷不支持 SnapMirror 同步和 SVM 迁移。请参阅 link:afx-limits.html["最大值和限制"]。
+
 已更改默认值：
 
 * Snapshot 策略已禁用
@@ -167,12 +181,14 @@ set diag; vol create -vserver [SVM] -volume [name] -size [size] -junction-path [
 ----
 AFX::> set advanced; vol modify -vserver [SVM] -volume [FlexGroup name] -workflow data
 ----
-如果工作负载是托管在 FlexGroup 卷上的 VMware 数据存储区，请禁用 `-gdd`选项（粒度数据分发）。AFX 上的虚拟化 NFS 副本卸载不支持 GDD；请参阅link:afx-architecture-feature-support.html#ontap-features-that-have-been-removedare-unsupported-with-afx["已删除或 AFX 不支持的 ONTAP 功能"]。
+如果工作负载是托管在 FlexGroup 卷上的 VMware 数据存储，请在禁用粒度数据分发（GDD）的情况下创建该卷。默认情况下，GDD 在 AFX 上处于启用状态，并且不支持用于虚拟化的 NFS 副本卸载；请参阅 link:afx-architecture-feature-support.html#ontap-features-that-have-been-removedare-unsupported-with-afx["已删除或 AFX 不支持的 ONTAP 功能"]。
 
 [listing]
 ----
-AFX::> set diag; vol modify -vserver [SVM] -volume [FlexGroup name] -granular-data disabled
+AFX::> set diag; vol create -vserver [SVM] -volume [FlexGroup name] -granular-data disabled [other options]
 ----
+无法在现有卷上禁用 GDD。在禁用了 GDD 的卷上运行 `volume rebalance start`会启用 GDD (`basic`），这也无法撤消。
+
 
 
 [[why-snapshots-are-disabled]]
@@ -346,12 +362,16 @@ aggr efficiency modify -aggregate data* -cross-volume-background-dedupe false -c
 
 aggr efficiency wise-tsse modify -aggregate data* -enable-workload-informed-tsse false
 ----
+在运行 ONTAP 9.19.1 及更高版本的 AFX 上，全局重复数据删除是通过跨卷后台重复数据删除执行的，因此禁用  `-cross-volume-background-dedupe` 还会禁用整个存储可用区的全局重复数据删除。要确认状态，请运行  `storage aggregate efficiency global-dedupe show`。
+
 
 
 [[aggressive-readahead]]
 === 主动预读
 
 积极的预读有助于提高特定工作负载（如按顺序命名的文件）的读取性能。功能配置、注意事项和统计信息详见 link:afx-performance.html#aggressive-read-ahead["积极预读"]。另请参阅 link:https://docs.netapp.com/us-en/ontap-afx/administer/additional-ontap-svm.html#cross-file-sequential-read["AFX SVM 管理中的跨文件顺序读取"^]。
+
+从 ONTAP 9.20.1 开始，新卷默认使用自适应跨文件顺序读取，该功能会自动调整具有顺序文件访问权限的目录的预取，因此通常不需要手动调整预读。在升级到 9.20.1 之前创建的卷将保留其现有设置。
 
 [cols="1,1"]
 |===

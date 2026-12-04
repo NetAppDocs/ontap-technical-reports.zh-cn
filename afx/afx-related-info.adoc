@@ -15,6 +15,7 @@ summary: 查看以下资源以了解有关 NetApp AFX 的更多信息
 
 * link:https://hwu.netapp.com/["Hardware Universe"]
 * link:https://docs.netapp.com/us-en/ontap-afx/index.html["AFX 文档"]
+* link:https://docs.netapp.com/us-en/ontap-afx/release-notes/whats-new-9201.html["适用于 AFX 存储系统的 ONTAP 9.20.1 中的新增功能"]
 * link:https://docs.netapp.com/us-en/ontap-afx/release-notes/whats-new-9191.html["适用于 AFX 存储系统的 ONTAP 9.19.1 中的新增功能"]
 * link:https://www.netapp.com/afx/["AFX产品页面"]
 * link:https://www.netapp.com/blog/afx-scalable-secure-ai-data-infrastructure/["构建人工智能驱动的企业：基础设施为何重要"]

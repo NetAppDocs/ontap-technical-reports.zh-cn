@@ -1,0 +1,99 @@
+---
+sidebar: sidebar 
+permalink: afx/afx-architecture-fabricpool.html 
+keywords: netapp afx, fabricpool, tiering, capacity tier, object store, storagegrid, ontap s3 
+summary: 了解 FabricPool 分层在 NetApp AFX 上的工作原理，哪些版本支持它，以及与统一 ONTAP 不同的要求和限制。 
+---
+= FabricPool 分层
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/afx/
+
+
+[role="lead"]
+从 ONTAP 9.19.1P3 开始，NetApp AFX 支持 FabricPool 将非活动（冷）数据从存储可用区分层到成本较低的对象存储容量层。FabricPool 在 ONTAP 9.19.1GA 中作为技术预览版提供。
+
+
+
+[[release-support]]
+[[fabricpool-release-support]]
+== 版本支持
+
+FabricPool 在 AFX 上分阶段交付：
+
+* *ONTAP 9.19.1GA*：仅限技术预览。此功能需要显式启用，不支持用于生产。
+* *ONTAP 9.19.1P3 及更高版本*：对 AFX 上的 FabricPool 的生产支持。
+* *ONTAP 9.20.1*：FabricPool 默认情况下在 AFX 上可用，无需单独的启用步骤，并且包含规模、性能和稳定性方面的改进。FabricPool 仍然需要新安装了 ONTAP 9.19.1 或更高版本的集群。在配置对象存储并在每个卷上设置分层策略之前，不会对任何数据进行分层；默认分层策略为 `none`。
+
+
+
+
+[[how-fabricpool-differs-on-afx]]
+== FabricPool 在 AFX 上有何不同
+
+AFX 上的 FabricPool 保持与统一 ONTAP 相同的核心行为：分层是自动的、策略驱动的、对客户端透明的，并且当数据在层之间移动时会保留存储效率节省。但是，由于 AFX 没有物理聚合，并且卷在不复制数据的情况下在节点之间移动，因此 FabricPool 的几个工作方面有所不同。
+
+|===
+| 区域 | 统一 ONTAP | NetApp AFX 
+
+
+| 对象存储范围 | 按每个聚合配置并附加 | 为整个集群配置一次；每个集群一个对象存储配置 
+
+
+| 附加工作流 | `storage aggregate object-store attach` 每个聚合 | `cluster object-store config create` 一步创建配置并附加整个集群 
+
+
+| 附加后的默认分层策略 | 通常 `snapshot-only` | `none`；您必须在每个卷上设置分层策略以对数据进行分层 
+
+
+| 支持的容量层 | StorageGRID、ONTAP S3 和公共云提供商 | 仅限 StorageGRID 和 ONTAP S3 
+
+
+| 温度跟踪 | 每个聚合块，带单独的冷却扫描 | 每个卷块，将冷却集成到分层扫描中 
+
+
+| 卷移动 | 移动后，冷数据归目标聚合所有 | 零拷贝卷移动将分层对象保留在容量层中的适当位置 
+|===
+要在配置对象存储后对卷启用分层，请设置分层策略：
+
+[listing]
+----
+AFX::> volume modify -vserver <svm> -volume <volume> -tiering-policy <auto|snapshot-only|all>
+----
+分层容量与存储可用区容量一起在 `cluster space show`中报告。
+
+
+
+[[requirements]]
+[[fabricpool-requirements]]
+== 要求
+
+* AFX 上的 FabricPool 只能在全新安装了 ONTAP 9.19.1 或更高版本的集群上进行配置。从 ONTAP 9.18.1 或更早版本升级的集群使用较旧的磁盘块格式，无法启用 FabricPool。没有磁盘格式升级路径。
+* 集群中的所有节点都必须运行支持 FabricPool 的版本。无法在具有混合发行版本的集群上创建 FabricPool，并且运行较早版本的节点无法加入启用了 FabricPool 的集群。
+* 容量层必须为 NetApp StorageGRID 或 ONTAP S3。
+
+
+
+
+[[limitations-and-considerations]]
+[[fabricpool-limitations]]
+== 限制和注意事项
+
+* *单向配置*：创建对象存储配置后，无法将其删除，并且无法从对象存储中分离集群。这与统一 ONTAP 的分离行为相同。
+* *还原*：您无法将配置了 FabricPool 的集群还原到不支持在 AFX 上使用 FabricPool 的版本。
+* *单个对象存储*：每个集群仅支持一个对象存储配置。不支持 FabricPool 镜像和 MetroCluster。
+* *公有云*：不支持分层到公有云对象存储（AWS、Azure、Google Cloud）。
+* *卷移动*：不支持优化（基于拷贝）的卷移动到容量层。支持标准零拷贝卷移动。
+* *不支持的 FabricPool 功能*：不支持对象标记、云数据报告（非活动数据报告）工作流和容量层空间平衡。
+* *容量层规模*：容量层空间随集群中的节点数量而扩展。较小集群的最大容量层大小低于较大集群。
+* *自动化*：为统一 ONTAP 中的聚合级 `storage aggregate object-store`命令编写的脚本必须更新为使用 AFX 上的集群级对象存储命令。
+
+
+有关 FabricPool 概念和分层策略的信息，请参见 link:https://docs.netapp.com/us-en/ontap/concepts/fabricpool-concept.html["ONTAP 中的 FabricPool"^]。
+
+[cols="1,1"]
+|===
+
+
+| link:afx-architecture-feature-support.html["上一篇：ONTAP 功能支持更改"] | link:afx-architecture-flexgroup.html["下一篇：FlexGroup 管理改进"] 
+|===
